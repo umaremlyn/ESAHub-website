@@ -1,14 +1,13 @@
-<nav class="navbar container">
-    <a class="brand" href="/">
-        <img src="/assets/images/logo.svg" alt="ESAHub Africa logo">
-        <span>ESAHub Africa</span>
-    </a>
-    <button class="nav-toggle" aria-label="Toggle navigation">☰</button>
-    <div class="nav-links">
-        <a href="/about.php">About</a>
-        <a href="/programs.php">Programs</a>
-        <a href="/impact.php">Impact</a>
-        <a href="/blog/index.php">Blog</a>
-        <a href="/contact.php">Contact</a>
+<?php $path = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH); ?>
+<nav class="site-nav">
+    <div class="container nav-wrap">
+        <a class="brand" href="/">ESAHub Africa</a>
+        <div class="nav-links">
+            <a href="/" <?= $path === '/' ? 'class="active"' : '' ?>>Home</a>
+            <a href="/programs/index.php" <?= str_starts_with($path, '/programs') ? 'class="active"' : '' ?>>Programs</a>
+            <a href="/blog/index.php" <?= str_starts_with($path, '/blog') ? 'class="active"' : '' ?>>Blog</a>
+            <a href="/about.php" <?= $path === '/about.php' ? 'class="active"' : '' ?>>About</a>
+            <a href="/contact.php" <?= $path === '/contact.php' ? 'class="active"' : '' ?>>Contact</a>
+        </div>
     </div>
 </nav>

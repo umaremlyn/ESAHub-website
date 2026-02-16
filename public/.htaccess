@@ -1,7 +1,9 @@
-<IfModule mod_rewrite.c>
-    RewriteEngine On
-    RewriteBase /
+Options -Indexes
+RewriteEngine On
 
-    # Redirect /blog/{slug} to blog post handler
-    RewriteRule ^blog/([A-Za-z0-9-]+)/?$ /blog/post.php?slug=$1 [L,QSA]
-</IfModule>
+# Force HTTPS when available
+RewriteCond %{HTTPS} !=on
+RewriteCond %{HTTP:X-Forwarded-Proto} !https
+RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+# Basic front-controller fallback disabled: using explicit PHP routes

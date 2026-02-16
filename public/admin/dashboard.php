@@ -1,65 +1,12 @@
 <?php
-$page_title = 'Admin Dashboard | ESAHub Africa';
-require_once __DIR__ . '/../includes/header.php';
-require_once __DIR__ . '/../includes/db.php';
+require_once __DIR__ . '/../includes/functions.php';
 require_admin();
-
-$stmt = $pdo->prepare('SELECT id, title, slug, status, created_at FROM posts ORDER BY created_at DESC');
-$stmt->execute();
-$posts = $stmt->fetchAll();
+$programCount = (int) db()->query('SELECT COUNT(*) FROM programs')->fetchColumn();
+$blogCount = (int) db()->query('SELECT COUNT(*) FROM blog_posts')->fetchColumn();
+$leadCount = (int) db()->query('SELECT COUNT(*) FROM leads')->fetchColumn();
+$leads = db()->query('SELECT l.full_name,l.phone,l.preferred_mode,l.created_at,p.title program_title FROM leads l JOIN programs p ON p.id=l.program_id ORDER BY l.created_at DESC LIMIT 10')->fetchAll();
+$pageTitle = 'Admin Dashboard';
+require_once __DIR__ . '/../includes/header.php';
 ?>
-<header>
-    <?php require_once __DIR__ . '/../includes/navbar.php'; ?>
-</header>
-
-<section class="section">
-    <div class="container">
-        <div class="section-title">
-            <h2>Welcome, <?php echo e($_SESSION['admin_username'] ?? 'Admin'); ?></h2>
-            <p>Manage your blog posts and content updates.</p>
-        </div>
-        <a class="btn btn-primary" href="/admin/create-post.php">Create New Post</a>
-        <a class="btn btn-outline" href="/admin/logout.php">Logout</a>
-
-        <table class="table">
-            <thead>
-                <tr>
-                    <th>Title</th>
-                    <th>Status</th>
-                    <th>Created</th>
-                    <th>Actions</th>
-                </tr>
-            </thead>
-            <tbody>
-                <?php if (!$posts): ?>
-                    <tr>
-                        <td colspan="4">No posts yet.</td>
-                    </tr>
-                <?php else: ?>
-                    <?php foreach ($posts as $post): ?>
-                        <tr>
-                            <td><?php echo e($post['title']); ?></td>
-                            <td>
-                                <span class="badge <?php echo $post['status'] === 'published' ? 'published' : 'draft'; ?>">
-                                    <?php echo e(ucfirst($post['status'])); ?>
-                                </span>
-                            </td>
-                            <td><?php echo e(date('M j, Y', strtotime($post['created_at']))); ?></td>
-                            <td>
-                                <a href="/admin/edit-post.php?id=<?php echo e((string) $post['id']); ?>">Edit</a>
-                                |
-                                <form method="post" action="/admin/delete-post.php" style="display:inline;">
-                                    <input type="hidden" name="csrf_token" value="<?php echo e(csrf_token()); ?>">
-                                    <input type="hidden" name="id" value="<?php echo e((string) $post['id']); ?>">
-                                    <button type="submit" style="background:none;border:none;color:inherit;cursor:pointer;" onclick="return confirm('Delete this post?');">Delete</button>
-                                </form>
-                            </td>
-                        </tr>
-                    <?php endforeach; ?>
-                <?php endif; ?>
-            </tbody>
-        </table>
-    </div>
-</section>
-
+<div class="admin-layout"><aside class="admin-sidebar"><a href="/admin/dashboard.php">Dashboard</a><a href="/admin/programs/index.php">Programs</a><a href="/admin/blog/index.php">Blog</a><a href="/admin/settings/index.php">Settings</a><a href="/admin/logout.php">Logout</a></aside><main class="admin-main"><h1>Dashboard</h1><div class="card-grid"><div class="card"><h3><?= $programCount ?></h3><p>Total Programs</p></div><div class="card"><h3><?= $blogCount ?></h3><p>Total Blog Posts</p></div><div class="card"><h3><?= $leadCount ?></h3><p>Total Leads</p></div></div><h2>Latest Leads</h2><div class="table-wrap"><table class="table"><tr><th>Name</th><th>Program</th><th>Phone</th><th>Mode</th><th>Date</th></tr><?php foreach($leads as $lead): ?><tr><td><?= e($lead['full_name']) ?></td><td><?= e($lead['program_title']) ?></td><td><?= e($lead['phone']) ?></td><td><?= e($lead['preferred_mode']) ?></td><td><?= e($lead['created_at']) ?></td></tr><?php endforeach; ?></table></div></main></div>
 <?php require_once __DIR__ . '/../includes/footer.php'; ?>

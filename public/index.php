@@ -1,66 +1,17 @@
 <?php
-$page_title = 'ESAHub Africa | Empowering Education & Skills';
+require_once __DIR__ . '/includes/functions.php';
+$pageTitle = 'ESAHub Africa | Empowering Growth';
 require_once __DIR__ . '/includes/header.php';
+require_once __DIR__ . '/includes/navbar.php';
+
+$categories = db()->query('SELECT id, name, slug FROM categories ORDER BY name ASC LIMIT 4')->fetchAll();
+$programs = db()->query("SELECT p.title,p.slug,p.summary,p.delivery_mode,p.duration,p.price_label,c.name category_name FROM programs p JOIN categories c ON c.id=p.category_id WHERE p.status='published' ORDER BY p.created_at DESC LIMIT 6")->fetchAll();
+$posts = db()->query("SELECT title,slug,excerpt,created_at FROM blog_posts WHERE status='published' ORDER BY created_at DESC LIMIT 3")->fetchAll();
+$settings = get_settings();
 ?>
-<header>
-    <?php require_once __DIR__ . '/includes/navbar.php'; ?>
-</header>
-
-<section class="hero">
-    <div class="container hero-content">
-        <h1>Empowering African communities through education, technology, and innovation.</h1>
-        <p>ESAHub Africa equips youth, women, and underserved communities with future-ready skills, mentorship, and access to opportunity.</p>
-        <div class="cta-group">
-            <a class="btn btn-primary" href="/programs.php">Explore Programs</a>
-            <a class="btn btn-outline" href="/contact.php">Partner With Us</a>
-        </div>
-    </div>
-</section>
-
-<section class="section">
-    <div class="container">
-        <div class="section-title">
-            <h2>Our Mission</h2>
-            <p>We are building a thriving ecosystem for digital skills, entrepreneurship, and community development across Africa.</p>
-        </div>
-        <div class="card-grid">
-            <div class="card">
-                <h3>Education Access</h3>
-                <p>We deliver practical learning programs that expand access to digital literacy and professional growth.</p>
-            </div>
-            <div class="card">
-                <h3>Innovation Labs</h3>
-                <p>Our labs empower young innovators to build solutions that solve community challenges.</p>
-            </div>
-            <div class="card">
-                <h3>Community Impact</h3>
-                <p>We collaborate with partners to launch initiatives that uplift families and local economies.</p>
-            </div>
-        </div>
-    </div>
-</section>
-
-<section class="section highlight">
-    <div class="container">
-        <div class="section-title">
-            <h2>Get Involved</h2>
-            <p>Join ESAHub Africa as a partner, volunteer, or mentor in our mission to transform lives.</p>
-        </div>
-        <div class="card-grid">
-            <div class="card">
-                <h3>Support a Program</h3>
-                <p>Help fund initiatives like Her Digital Canvas and our entrepreneurship bootcamps.</p>
-            </div>
-            <div class="card">
-                <h3>Volunteer</h3>
-                <p>Share your expertise with our learners through coaching, training, and mentorship.</p>
-            </div>
-            <div class="card">
-                <h3>Partner</h3>
-                <p>Collaborate with us on shared-impact initiatives across Kano and beyond.</p>
-            </div>
-        </div>
-    </div>
-</section>
-
+<section class="hero"><div class="container"><h1>Empowering communities through practical education and innovation.</h1><p>ESAHub Africa supports youth, women, and families with career, business, and digital skills programs.</p><a class="btn" href="/programs/index.php">Explore Programs</a></div></section>
+<section class="section"><div class="container"><div class="section-title"><h2>Program Categories</h2></div><div class="card-grid"><?php foreach($categories as $category): ?><a class="card" href="/programs/index.php?category=<?= e($category['slug']) ?>"><h3><?= e($category['name']) ?></h3></a><?php endforeach; ?></div></div></section>
+<section class="section"><div class="container"><div class="section-title"><h2>Featured Programs</h2></div><div class="card-grid"><?php foreach($programs as $program): ?><article class="card"><span class="badge"><?= e(ucfirst($program['delivery_mode'])) ?></span><h3><a href="/programs/view.php?slug=<?= e($program['slug']) ?>"><?= e($program['title']) ?></a></h3><p><?= e($program['summary']) ?></p><p><strong><?= e($program['duration'] ?: 'Flexible duration') ?></strong> • <?= e($program['price_label'] ?: 'Contact for fee') ?></p></article><?php endforeach; ?></div></div></section>
+<section class="section"><div class="container"><div class="section-title"><h2>Latest Blog</h2></div><div class="card-grid"><?php foreach($posts as $post): ?><article class="card"><h3><a href="/blog/view.php?slug=<?= e($post['slug']) ?>"><?= e($post['title']) ?></a></h3><p><?= e($post['excerpt'] ?: 'Read latest updates from ESAHub Africa.') ?></p></article><?php endforeach; ?></div></div></section>
+<section class="section"><div class="container card"><h2>Contact Us</h2><p><?= e($settings['hub_address']) ?></p><p><a href="tel:<?= e($settings['phone']) ?>"><?= e($settings['phone']) ?></a> • <a href="mailto:<?= e($settings['email']) ?>"><?= e($settings['email']) ?></a></p></div></section>
 <?php require_once __DIR__ . '/includes/footer.php'; ?>

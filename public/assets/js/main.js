@@ -1,10 +1,11 @@
-document.addEventListener("DOMContentLoaded", () => {
-  const toggle = document.querySelector(".nav-toggle");
-  const navLinks = document.querySelector(".nav-links");
+document.querySelectorAll('[data-slug-source]').forEach((source) => {
+  source.addEventListener('input', () => {
+    const target = document.querySelector(source.dataset.slugTarget);
+    if (!target || target.dataset.edited === '1') return;
+    target.value = source.value.toLowerCase().trim().replace(/[^a-z0-9\s-]/g, '').replace(/[\s-]+/g, '-').replace(/^-+|-+$/g, '');
+  });
+});
 
-  if (toggle && navLinks) {
-    toggle.addEventListener("click", () => {
-      navLinks.classList.toggle("active");
-    });
-  }
+document.querySelectorAll('[data-slug-manual]').forEach((input) => {
+  input.addEventListener('input', () => { input.dataset.edited = '1'; });
 });
