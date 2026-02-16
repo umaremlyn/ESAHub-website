@@ -1,201 +1,80 @@
-ESAHub Africa Website (v1)
+# ESAHub Africa Website v1 (PHP + MySQL)
 
-Official website for ESAHub Africa, built with a lightweight, cost-effective stack suitable for shared hosting environments.
-This version (v1) includes a public-facing website, blog system, and a simple admin panel for content management.
+Production-ready starter for shared hosting (cPanel) using plain PHP, MySQL, HTML/CSS/JS.
 
-🔥 Project Goals
+## Features
+- Public site: landing page, programs, program details, enrollment interest flow, blog, contact.
+- Lead capture flow: form submit first, then secure thank-you page with WhatsApp deep link.
+- Admin panel: login/logout, dashboard, Programs CRUD, Blog CRUD, Settings.
+- Security basics: PDO prepared statements, password hashing, sessions, CSRF for admin forms, escaping helpers, upload validation, rate limit + honeypot for leads.
 
-Establish a strong online presence for ESAHub Africa
-
-Showcase programs, impact, and initiatives
-
-Support blogging and announcements
-
-Provide a simple admin interface for non-technical staff
-
-Keep hosting and maintenance costs low
-
-Enable future scalability when funding grows
-
-🧱 Tech Stack
-
-Frontend: HTML, CSS, JavaScript
-
-Backend: PHP
-
-Database: MySQL
-
-Hosting: Shared Hosting (cPanel compatible)
-
-No heavy frameworks. No plugins. Clean and fast.
-
-📂 Project Structure
+## Project Structure
+```
 /public
-│
-├── /assets
-│   ├── /css
-│   ├── /js
-│   └── /images
-│
-├── /includes
-│   ├── header.php
-│   ├── footer.php
-│   ├── navbar.php
-│   └── config.php
-│
-├── /blog
-│   ├── index.php        # Blog listing
-│   └── post.php         # Single blog post
-│
-├── /admin
-│   ├── login.php
-│   ├── dashboard.php
-│   ├── create-post.php
-│   ├── edit-post.php
-│   └── logout.php
-│
-├── index.php
-├── about.php
-├── programs.php
-├── impact.php
-├── contact.php
-└── .htaccess
-
-✨ Core Features (v1)
-🌐 Public Website
-
-Homepage with mission & CTA
-
-About ESAHub Africa
-
-Programs & initiatives (e.g. HDC)
-
-Impact highlights
-
-Contact form
-
-📝 Blog System
-
-Admin-created blog posts
-
-Blog listing page
-
-Single blog post view
-
-SEO-friendly URLs
-
-Publish/unpublish posts
-
-🔐 Admin Panel
-
-Secure admin login
-
-Create, edit, delete blog posts
-
-Upload featured images
-
-Manage post visibility
-
-Simple dashboard UI
-
-🔐 Admin Panel Access
-/admin/login.php
-
-
-Authentication handled via PHP sessions.
-Passwords stored using secure hashing.
-
-🗄️ Database Tables (v1)
-admins
-
-id
-
-username
-
-password_hash
-
-created_at
-
-posts
-
-id
-
-title
-
-slug
-
-content
-
-featured_image
-
-status (draft/published)
-
-created_at
-
-updated_at
-
-🎨 Branding
-
-Primary brand colors extracted from ESAHub logo:
-
-Navy Blue: #0B1F3B
-
-Teal Blue: #1AA6C8
-
-Light Teal: #5CCAE6
-
-Dark Text: #2E2E2E
-
-White: #FFFFFF
-
-Colors are managed using CSS variables for consistency.
-
-🚀 Deployment
-
-Upload files to shared hosting via cPanel or FTP
-
-Create MySQL database and user
-
-Import SQL schema
-
-Update database credentials in:
-
-/includes/config.php
-
-
-Access site via domain
-
-🔒 Security Notes
-
-Prepared statements for database queries
-
-Password hashing (password_hash)
-
-Session-based authentication
-
-Basic input validation & sanitization
-
-📈 Future Enhancements (Post v1)
-
-Donation system
-
-Program registration forms
-
-Gallery & media manager
-
-Role-based admin access
-
-Analytics dashboard
-
-Migration to Laravel / Headless CMS (when funded)
-
-👤 Maintainer
-
-Umar Abdulmalik
-Program Partner & Technical Lead
-ESAHub Africa
-
-📄 License
-
-This project is proprietary and intended for ESAHub Africa.
-Reuse or redistribution requires permission.
+  /assets
+    /css
+    /js
+    /images
+    /uploads
+  /includes
+    config.php
+    db.php
+    functions.php
+    header.php
+    footer.php
+    navbar.php
+  /programs
+    index.php
+    view.php
+    interest.php
+    thanks.php
+  /blog
+    index.php
+    view.php
+  /admin
+    login.php
+    logout.php
+    dashboard.php
+    /programs
+      index.php
+      create.php
+      edit.php
+      delete.php
+    /blog
+      index.php
+      create.php
+      edit.php
+      delete.php
+    /settings
+      index.php
+  index.php
+  about.php
+  contact.php
+  .htaccess
+schema.sql
+README.md
+```
+
+## cPanel Setup
+1. Upload repository contents.
+2. Point domain/subdomain document root to `public/`.
+3. Create a MySQL database and user in cPanel.
+4. Import `schema.sql` using phpMyAdmin.
+5. Update DB credentials in `public/includes/config.php`:
+   - `DB_HOST`
+   - `DB_NAME`
+   - `DB_USER`
+   - `DB_PASS`
+6. Ensure `public/assets/uploads/` is writable (755 or 775 depending on host).
+
+## Admin Login
+- URL: `/admin/login.php`
+- Username: `admin`
+- Password: `Admin@12345`
+
+⚠️ **Change this password immediately in production by updating the admin row with a new `password_hash`.**
+
+## Notes
+- WhatsApp link format: `https://wa.me/2347013596333?text=...`
+- Leads are rate-limited to 3 submissions/hour per IP per program.
+- Honeypot field is included to reduce bot spam.

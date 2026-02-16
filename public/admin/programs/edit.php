@@ -1,0 +1,21 @@
+<?php
+require_once __DIR__ . '/../../includes/functions.php';
+require_admin();
+$id=(int)($_GET['id']??$_POST['id']??0);
+$stmt=db()->prepare('SELECT * FROM programs WHERE id=:id');$stmt->execute([':id'=>$id]);$program=$stmt->fetch(); if(!$program){exit('Program not found');}
+$cats=db()->query('SELECT id,name FROM categories ORDER BY name')->fetchAll();
+$errors=[]; $values=$program;
+if($_SERVER['REQUEST_METHOD']==='POST'){
+ if(!validate_csrf($_POST['csrf_token']??null)) $errors[]='Invalid token.';
+ foreach(['category_id','title','slug','summary','description','delivery_mode','duration','price_label','whatsapp_prefill','status'] as $k){$values[$k]=trim_post($k);} if($values['slug']==='') $values['slug']=slugify($values['title']);
+ $uploadErr=validate_upload($_FILES['featured_image']??[]); if($uploadErr) $errors[]=$uploadErr;
+ if(!$errors){$image=$program['featured_image']; if(!empty($_FILES['featured_image']['name'])){$image=process_upload($_FILES['featured_image'])?:$image;}
+  $sql='UPDATE programs SET category_id=:category_id,title=:title,slug=:slug,summary=:summary,description=:description,delivery_mode=:delivery_mode,duration=:duration,price_label=:price_label,featured_image=:featured_image,whatsapp_prefill=:whatsapp_prefill,status=:status,updated_at=NOW() WHERE id=:id';
+  $up=db()->prepare($sql);$up->execute([':category_id'=>$values['category_id'],':title'=>$values['title'],':slug'=>$values['slug'],':summary'=>$values['summary'],':description'=>$values['description'],':delivery_mode'=>$values['delivery_mode'],':duration'=>$values['duration']?:null,':price_label'=>$values['price_label']?:null,':featured_image'=>$image,':whatsapp_prefill'=>$values['whatsapp_prefill'],':status'=>$values['status'],':id'=>$id]);
+  header('Location: /admin/programs/index.php'); exit;
+ }
+}
+$pageTitle='Edit Program'; require_once __DIR__ . '/../../includes/header.php';
+?>
+<div class="admin-layout"><aside class="admin-sidebar"><a href="/admin/programs/index.php">Programs</a></aside><main class="admin-main"><h1>Edit Program</h1><?php if($errors): ?><div class="flash error"><?= e(implode(' ', $errors)) ?></div><?php endif; ?><form method="post" enctype="multipart/form-data" class="card"><input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>"><input type="hidden" name="id" value="<?= $id ?>"><div class="form-group"><label>Category</label><select name="category_id"><?php foreach($cats as $c): ?><option value="<?= (int)$c['id'] ?>" <?= (string)$values['category_id']===(string)$c['id']?'selected':'' ?>><?= e($c['name']) ?></option><?php endforeach; ?></select></div><div class="form-group"><label>Title</label><input name="title" value="<?= e($values['title']) ?>"></div><div class="form-group"><label>Slug</label><input name="slug" value="<?= e($values['slug']) ?>"></div><div class="form-group"><label>Summary</label><textarea name="summary"><?= e($values['summary']) ?></textarea></div><div class="form-group"><label>Description</label><textarea rows="8" name="description"><?= e($values['description']) ?></textarea></div><div class="form-group"><label>Mode</label><select name="delivery_mode"><?php foreach(['online','physical','both'] as $m): ?><option value="<?= $m ?>" <?= $values['delivery_mode']===$m?'selected':'' ?>><?= ucfirst($m) ?></option><?php endforeach; ?></select></div><div class="form-group"><label>Duration</label><input name="duration" value="<?= e($values['duration']) ?>"></div><div class="form-group"><label>Price Label</label><input name="price_label" value="<?= e($values['price_label']) ?>"></div><div class="form-group"><label>WhatsApp Prefill</label><textarea name="whatsapp_prefill"><?= e($values['whatsapp_prefill']) ?></textarea></div><div class="form-group"><label>Status</label><select name="status"><option value="draft" <?= $values['status']==='draft'?'selected':'' ?>>Draft</option><option value="published" <?= $values['status']==='published'?'selected':'' ?>>Published</option></select></div><div class="form-group"><label>Featured Image</label><input type="file" name="featured_image" accept=".jpg,.jpeg,.png,.webp"></div><button class="btn" type="submit">Update</button></form></main></div>
+<?php require_once __DIR__ . '/../../includes/footer.php'; ?>
